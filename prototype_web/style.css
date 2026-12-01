@@ -1,0 +1,337 @@
+/*
+ * Alles op het paneel is uitgedrukt in millimeter via --mm (aantal schermpixels
+ * per mm). Maten en posities komen uit specs/Metronoom unit.jpg.
+ */
+:root {
+  --mm: clamp(2.2px, min((100vh - 56px) / 185, (100vw - 32px) / 124), 4.2px);
+
+  /* Kleuren van de pagina rond het paneel (licht thema). Het paneel zelf is
+     een voorwerp met vaste kleuren en volgt het thema niet. */
+  --page: #e7e5e0;
+  --ink: #1f2328;
+  --ink-soft: #5b616a;
+  --card: #f6f5f2;
+  --field: #ffffff;
+  --line: #d3d0c9;
+  --accent: #1d5fd1;
+
+  --font-body: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Space Grotesk", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Donker thema: volgt het toestel, tenzij de pagina zelf een keuze oplegt. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #16181c;
+    --ink: #e9eaed;
+    --ink-soft: #a3a8b1;
+    --card: #1f2227;
+    --field: #2a2e35;
+    --line: #383c44;
+    --accent: #6ea4ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #16181c;
+  --ink: #e9eaed;
+  --ink-soft: #a3a8b1;
+  --card: #1f2227;
+  --field: #2a2e35;
+  --line: #383c44;
+  --accent: #6ea4ff;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 15px/1.5 var(--font-body);
+}
+
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 32px 48px;
+  padding-block: 28px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- paneel ---------- */
+
+.device {
+  position: relative;
+  width: calc(var(--mm) * 124);
+  height: calc(var(--mm) * 185);
+  border-radius: calc(var(--mm) * 1.5);
+  background: linear-gradient(160deg, #2e3238, #1d2024 70%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .12),
+    inset 0 0 0 1px rgba(0, 0, 0, .6),
+    0 0 0 1px rgba(255, 255, 255, .06),
+    0 calc(var(--mm) * 2) calc(var(--mm) * 6) rgba(0, 0, 0, .35);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.screw {
+  position: absolute;
+  width: calc(var(--mm) * 3.2);
+  height: calc(var(--mm) * 3.2);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #9a9ea4, #4a4e54);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .5);
+}
+.screw.tl { left: calc(var(--mm) * 4); top: calc(var(--mm) * 4); }
+.screw.tr { right: calc(var(--mm) * 4); top: calc(var(--mm) * 4); }
+.screw.bl { left: calc(var(--mm) * 4); bottom: calc(var(--mm) * 4); }
+.screw.br { right: calc(var(--mm) * 4); bottom: calc(var(--mm) * 4); }
+
+/* ---------- LCD: module 84 x 44 mm ---------- */
+
+.lcd-module {
+  position: absolute;
+  left: calc(var(--mm) * 20);
+  top: calc(var(--mm) * 20);
+  width: calc(var(--mm) * 84);
+  height: calc(var(--mm) * 44);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--mm) * 0.8);
+  background: #0c0d0f;
+  box-shadow: inset 0 0 0 1px #000, inset 0 0 calc(var(--mm) * 3) rgba(255, 255, 255, .05);
+}
+
+.lcd-glass {
+  --dot: calc(var(--mm) * 1.2);
+  --lcd-bg: #1f47e0;
+  --lcd-on: #f4f7ff;
+  --lcd-off: rgba(255, 255, 255, .07);
+  width: calc(var(--mm) * 64);
+  height: calc(var(--mm) * 18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--dot);
+  border-radius: calc(var(--mm) * 0.5);
+  background: var(--lcd-bg);
+  box-shadow: inset 0 0 calc(var(--mm) * 4) rgba(0, 0, 0, .45);
+}
+
+.device[data-lcd="green"] .lcd-glass {
+  --lcd-bg: #a9c22f;
+  --lcd-on: #1b2406;
+  --lcd-off: rgba(0, 0, 0, .06);
+}
+
+.lcd-char {
+  display: grid;
+  grid-template-columns: repeat(5, var(--dot));
+  grid-auto-rows: var(--dot);
+}
+
+.lcd-dot {
+  margin: 0 1px 1px 0;
+  background: var(--lcd-off);
+}
+.lcd-dot.on { background: var(--lcd-on); }
+
+/* ---------- lampjes en zwarte knopjes (rij op 74 mm) ---------- */
+
+.led,
+.meter-button {
+  position: absolute;
+  top: calc(var(--mm) * 74);
+  left: calc(var(--mm) * var(--x));
+  transform: translate(-50%, -50%);
+}
+
+.led {
+  --on: #ffd92e;
+  --off: #4a3f10;
+  width: calc(var(--mm) * 4);
+  height: calc(var(--mm) * 4);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .25), transparent 55%), var(--off);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .55);
+}
+.led.on {
+  background: radial-gradient(circle at 35% 30%, #fff, transparent 60%), var(--on);
+  box-shadow:
+    0 0 calc(var(--mm) * 1.2) var(--on),
+    0 0 calc(var(--mm) * 4) calc(var(--mm) * 1) var(--on);
+}
+
+.led.accent { --on: #35f56a; --off: #0f3d1c; }
+.device[data-accent="red"] .led.accent { --on: #ff3b30; --off: #4a1310; }
+.device[data-beat="white"] .led:not(.accent) { --on: #f5f8ff; --off: #474a50; }
+
+.meter-button {
+  width: calc(var(--mm) * 4.2);
+  height: calc(var(--mm) * 4.2);
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--mm) * 0.6);
+  background: #050506;
+  box-shadow: 0 0 0 1px #5a5e64, 0 1px 0 1px rgba(255, 255, 255, .08);
+  cursor: pointer;
+}
+/* het echte knopje is maar 4 mm; maak het klikvlak wat groter */
+.meter-button::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--mm) * -2.5);
+}
+.meter-button:active,
+.meter-button.pressed { background: #2a2d31; }
+
+.meter-label {
+  position: absolute;
+  top: calc(var(--mm) * 77.4);
+  left: calc(var(--mm) * var(--x));
+  transform: translateX(-50%);
+  font-size: calc(var(--mm) * 2.6);
+  line-height: 1;
+  letter-spacing: .04em;
+  color: #9aa0a8;
+}
+
+/* ---------- toetsenbord 62 x 81 mm, toetsen 14 mm ---------- */
+
+.keypad {
+  position: absolute;
+  left: calc(var(--mm) * 31);
+  top: calc(var(--mm) * 84);
+  width: calc(var(--mm) * 62);
+  height: calc(var(--mm) * 81);
+  padding: calc(var(--mm) * 5);
+  display: grid;
+  grid-template-columns: repeat(3, calc(var(--mm) * 14));
+  grid-auto-rows: calc(var(--mm) * 14);
+  gap: calc(var(--mm) * 5);
+  border-radius: calc(var(--mm) * 1);
+  background: linear-gradient(#9b9da0, #85878a);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .5);
+}
+
+.key {
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--mm) * 1);
+  background: linear-gradient(#fdfdfc, #dfddd8);
+  box-shadow: 0 calc(var(--mm) * 0.6) 0 #6b6d70, 0 0 0 1px rgba(0, 0, 0, .45);
+  color: #1d2024;
+  font: 600 calc(var(--mm) * 6) / 1 var(--font-body);
+  cursor: pointer;
+}
+.key-word { font-size: calc(var(--mm) * 3.3); }
+.key:active,
+.key.pressed {
+  transform: translateY(calc(var(--mm) * 0.5));
+  box-shadow: 0 calc(var(--mm) * 0.1) 0 #6b6d70, 0 0 0 1px rgba(0, 0, 0, .45);
+  background: #d6d4cf;
+}
+
+.key:focus-visible,
+.meter-button:focus-visible {
+  outline: 2px solid #6aa5ff;
+  outline-offset: 2px;
+}
+
+/* ---------- zijpaneel ---------- */
+
+.side {
+  flex: 0 1 430px;
+  min-width: 280px;
+}
+
+h1 {
+  margin: 0 0 4px;
+  font: 600 28px/1.2 var(--font-display);
+  text-wrap: balance;
+}
+.lead { margin: 0 0 12px; color: var(--ink-soft); }
+
+.info {
+  margin: 0 0 20px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--accent);
+  background: var(--card);
+  font-variant-numeric: tabular-nums;
+}
+
+.card {
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+}
+.card h2 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.help { margin: 0; }
+.help dt { font-weight: 600; }
+.help dd { margin: 0 0 8px; color: var(--ink-soft); }
+.help dd:last-child { margin-bottom: 0; }
+
+kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--field);
+  font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.row:first-of-type { border-top: 0; }
+.row > span { flex: 1 1 auto; }
+.row input[type="range"] { flex: 0 0 120px; width: 120px; accent-color: var(--accent); }
+.row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+.row output {
+  flex: 0 0 64px;
+  white-space: nowrap;
+  text-align: right;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.row select {
+  font: inherit;
+  padding: 3px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--field);
+  color: inherit;
+}
+
+.reset {
+  margin-top: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--field);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.reset:hover { border-color: var(--ink-soft); }

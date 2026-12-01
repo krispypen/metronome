@@ -1,0 +1,7 @@
+# De specs van nonkel blijven lokaal: deze repository is publiek.
+specs/
+
+# Samengevoegde kopie van prototype_web, gemaakt om door te sturen.
+metronoom-unit.html
+
+.DS_Store

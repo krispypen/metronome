@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metronoom unit — web-prototype</title>
+  <!-- lettertype van het web; zonder internet valt de pagina terug op het systeemlettertype -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="layout">
+
+    <section class="stage" aria-label="Frontpaneel">
+      <!-- Het paneel is op schaal getekend: alle maten in style.css zijn in mm. -->
+      <div class="device" id="device">
+        <span class="screw tl"></span><span class="screw tr"></span>
+        <span class="screw bl"></span><span class="screw br"></span>
+
+        <div class="lcd-module">
+          <div class="lcd-glass" id="lcd" role="img"></div>
+        </div>
+
+        <!-- lampjes + zwarte knopjes worden door app.js geplaatst -->
+        <div id="led-row"></div>
+
+        <div class="keypad" id="keypad">
+          <button type="button" class="key" data-key="1">1</button>
+          <button type="button" class="key" data-key="2">2</button>
+          <button type="button" class="key" data-key="3">3</button>
+          <button type="button" class="key" data-key="4">4</button>
+          <button type="button" class="key" data-key="5">5</button>
+          <button type="button" class="key" data-key="6">6</button>
+          <button type="button" class="key" data-key="7">7</button>
+          <button type="button" class="key" data-key="8">8</button>
+          <button type="button" class="key" data-key="9">9</button>
+          <button type="button" class="key key-word" data-key="back">Back</button>
+          <button type="button" class="key" data-key="0">0</button>
+          <button type="button" class="key key-word" data-key="enter">Enter</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <header>
+        <h1>Metronoom unit</h1>
+        <p class="lead">Web-prototype van het frontpaneel, op schaal volgens de tekening. Om het gedrag uit te proberen vóór we hardware kopen.</p>
+        <p class="info" id="info"></p>
+      </header>
+
+      <section class="card">
+        <h2>Bediening</h2>
+        <dl class="help">
+          <dt>Zwarte knopjes</dt>
+          <dd>Kiezen de maat (4/4, 2/4 of 3/4) en starten vanaf tel 1. Nog eens op dezelfde knop = stop (hold), nog eens = herstart vanaf tel 1.</dd>
+          <dt>Cijfers + Enter</dt>
+          <dd>Tempo ingeven, 10 tot 400 BPM. Enter start meteen met het nieuwe tempo, ook als de metronoom op hold stond.</dd>
+          <dt>Enter zonder cijfers</dt>
+          <dd>Start / stop.</dd>
+          <dt>Back</dt>
+          <dd>Wist het laatst ingetoetste cijfer.</dd>
+          <dt>Op het toetsenbord</dt>
+          <dd><kbd>0</kbd>–<kbd>9</kbd>, <kbd>Enter</kbd>, <kbd>Backspace</kbd>, en <kbd>V</kbd> / <kbd>T</kbd> / <kbd>D</kbd> voor vier-, twee- en driekwartsmaat.</dd>
+        </dl>
+      </section>
+
+      <section class="card settings" id="settings">
+        <h2>Finetunen</h2>
+
+        <label class="row">
+          <span>Geluid (tok tik tik tik)</span>
+          <input type="checkbox" id="setting-sound" data-setting="sound">
+        </label>
+        <label class="row">
+          <span>Volume</span>
+          <input type="range" min="0" max="1" step="0.05" id="setting-volume" data-setting="volume" data-format="pct">
+          <output></output>
+        </label>
+        <label class="row">
+          <span>Toon eerste tel (tok)</span>
+          <input type="range" min="300" max="3000" step="20" id="setting-tokHz" data-setting="tokHz" data-format="hz">
+          <output></output>
+        </label>
+        <label class="row">
+          <span>Toon andere tellen (tik)</span>
+          <input type="range" min="300" max="3000" step="20" id="setting-tikHz" data-setting="tikHz" data-format="hz">
+          <output></output>
+        </label>
+        <label class="row">
+          <span>Flitsduur lampje</span>
+          <input type="range" min="20" max="250" step="5" id="setting-flashMs" data-setting="flashMs" data-format="ms">
+          <output></output>
+        </label>
+        <label class="row">
+          <span>Kleur eerste lampje</span>
+          <select id="setting-accentColor" data-setting="accentColor">
+            <option value="green">Groen</option>
+            <option value="red">Rood</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Kleur andere lampjes</span>
+          <select id="setting-beatColor" data-setting="beatColor">
+            <option value="yellow">Geel</option>
+            <option value="white">Wit</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>LCD-type</span>
+          <select id="setting-lcdColor" data-setting="lcdColor">
+            <option value="blue">Blauw, witte tekens</option>
+            <option value="green">Geelgroen, zwarte tekens</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Andere maat kiezen terwijl hij stilstaat start meteen</span>
+          <input type="checkbox" id="setting-meterStartsWhenStopped" data-setting="meterStartsWhenStopped">
+        </label>
+
+        <button type="button" class="reset" id="reset">Standaardwaarden</button>
+      </section>
+    </aside>
+
+  </main>
+
+  <script src="metronome.js"></script>
+  <script src="lcd.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
