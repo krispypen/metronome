@@ -168,7 +168,7 @@
       oled.text(Math.round((128 - oled.textWidth(state.message, 2)) / 2), 8, state.message, 2);
     } else if (state.input !== '') {
       drawBigNumber(state.input, cursorVisible);
-      oled.text(RIGHT, 1, 'NIEUW');
+      oled.text(RIGHT, 1, 'NEW');
       oled.text(RIGHT, 11, 'TEMPO');
       oled.text(RIGHT, 23, 'BPM');
     } else {
