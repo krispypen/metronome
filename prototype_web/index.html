@@ -9,6 +9,11 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <nav class="versions" aria-label="Voorstellen">
+    <a href="index.html" aria-current="page">1 · Zoals de tekening</a>
+    <a href="oled.html">2 · OLED-scherm</a>
+  </nav>
+
   <main class="layout">
 
     <section class="stage" aria-label="Frontpaneel">
@@ -44,7 +49,7 @@
     <aside class="side">
       <header>
         <h1>Metronoom unit</h1>
-        <p class="lead">Web-prototype van het frontpaneel, op schaal volgens de tekening. Om het gedrag uit te proberen vóór we hardware kopen.</p>
+        <p class="lead">Web-prototype van het frontpaneel, op schaal volgens de tekening, met de lampjes aangepast naar leds van 5 mm. Om het gedrag uit te proberen vóór we hardware kopen.</p>
         <p class="info" id="info"></p>
       </header>
 
@@ -124,6 +129,8 @@
   </main>
 
   <script src="metronome.js"></script>
+  <script src="common.js"></script>
+  <script src="font5x7.js"></script>
   <script src="lcd.js"></script>
   <script src="app.js"></script>
 </body>

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metronoom unit — voorstel met OLED-scherm</title>
+  <!-- lettertype van het web; zonder internet valt de pagina terug op het systeemlettertype -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="oled.css">
+</head>
+<body>
+  <nav class="versions" aria-label="Voorstellen">
+    <a href="index.html">1 · Zoals de tekening</a>
+    <a href="oled.html" aria-current="page">2 · OLED-scherm</a>
+  </nav>
+
+  <main class="layout">
+
+    <section class="stage" aria-label="Frontpaneel">
+      <!-- Het paneel is op schaal getekend: alle maten in de css zijn in mm. -->
+      <div class="device" id="device">
+        <span class="screw tl"></span><span class="screw tr"></span>
+        <span class="screw bl"></span><span class="screw br"></span>
+
+        <span class="big-led accent" id="led-accent"></span>
+        <span class="big-led-label" style="--x: 20.5">tel 1</span>
+        <span class="big-led" id="led-beat"></span>
+        <span class="big-led-label" style="--x: 103.5">andere</span>
+
+        <div class="oled-window">
+          <canvas class="oled-screen" id="oled" role="img"></canvas>
+        </div>
+
+        <!-- maattoetsen en cijfertoetsen worden door app-oled.js geplaatst -->
+        <div id="keys"></div>
+
+        <div class="speaker" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <header>
+        <h1>Metronoom unit · voorstel 2</h1>
+        <p class="lead">Een OLED-scherm (Waveshare 2,42 inch, 128 × 64 beeldpunten) toont het tempo, de maat en de tel. De negen lampjes worden twee grote leds, en de maat kies je met drie toetsen recht onder het scherm. Het paneel blijft 124 × 185 mm en is op schaal getekend.</p>
+        <p class="info" id="info"></p>
+      </header>
+
+      <section class="card">
+        <h2>Bediening</h2>
+        <dl class="help">
+          <dt>Blauwe toetsen onder het scherm</dt>
+          <dd>Kiezen de maat (4/4, 2/4 of 3/4) en starten vanaf tel 1. Het scherm toont boven elke toets zijn maat; de gekozen maat staat in een gevuld vakje. Nog eens op dezelfde toets = stop (hold), nog eens = herstart vanaf tel 1.</dd>
+          <dt>Cijfers + ▶‖</dt>
+          <dd>Tempo ingeven, 10 tot 400 BPM. ▶‖ start meteen met het nieuwe tempo, ook als de metronoom op hold stond.</dd>
+          <dt>▶‖ zonder cijfers</dt>
+          <dd>Start / stop.</dd>
+          <dt>←</dt>
+          <dd>Wist het laatst ingetoetste cijfer.</dd>
+          <dt>Op het toetsenbord</dt>
+          <dd><kbd>0</kbd>–<kbd>9</kbd>, <kbd>Enter</kbd>, <kbd>Backspace</kbd>, en <kbd>V</kbd> / <kbd>T</kbd> / <kbd>D</kbd> voor vier-, twee- en driekwartsmaat.</dd>
+        </dl>
+      </section>
+
+      <section class="card">
+        <h2>Wat is er anders dan in voorstel 1</h2>
+        <dl class="help">
+          <dt>Het scherm toont de tel</dt>
+          <dd>Eén blokje per tel; het blokje van de tel die klinkt is gevuld, het eerste heeft een dikkere rand. Op de eerste tel flitst het hele scherm (instelbaar).</dd>
+          <dt>Twee leds in plaats van negen</dt>
+          <dd>Links een led voor de eerste tel, rechts een voor de andere tellen. Zet ze hieronder uit om te zien of het scherm alleen volstaat.</dd>
+          <dt>Toetsen van een toetsenbord</dt>
+          <dd>Alle vijftien toetsen zijn dezelfde schakelaars met geprinte kapjes van 18 mm. Start/stop is groen, wissen rood, de maat blauw.</dd>
+        </dl>
+      </section>
+
+      <section class="card settings" id="settings">
+        <h2>Finetunen</h2>
+
+        <label class="row">
+          <span>Geluid (tok tik tik tik)</span>
+          <input type="checkbox" id="setting-sound" data-setting="sound">
+        </label>
+        <label class="row">
+          <span>Volume</span>
+          <input type="range" min="0" max="1" step="0.05" id="setting-volume" data-setting="volume" data-format="pct">
+          <output></output>
+        </label>
+        <label class="row">
+          <span>Toon eerste tel (tok)</span>
+          <input type="range" min="300" max="3000" step="20" id="setting-tokHz" data-setting="tokHz" data-format="hz">
+          <output></output>
+        </label>
+        <label class="row">
+          <span>Toon andere tellen (tik)</span>
+          <input type="range" min="300" max="3000" step="20" id="setting-tikHz" data-setting="tikHz" data-format="hz">
+          <output></output>
+        </label>
+        <label class="row">
+          <span>Flitsduur</span>
+          <input type="range" min="20" max="250" step="5" id="setting-flashMs" data-setting="flashMs" data-format="ms">
+          <output></output>
+        </label>
+        <label class="row">
+          <span>Het hele scherm flitst</span>
+          <select id="setting-screenFlash" data-setting="screenFlash">
+            <option value="accent">Op de eerste tel</option>
+            <option value="all">Op elke tel</option>
+            <option value="off">Nooit</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Kleur van het scherm</span>
+          <select id="setting-oledColor" data-setting="oledColor">
+            <option value="white">Wit</option>
+            <option value="yellow">Geel</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Twee leds naast het scherm</span>
+          <input type="checkbox" id="setting-leds" data-setting="leds">
+        </label>
+        <label class="row">
+          <span>Kleur led eerste tel</span>
+          <select id="setting-accentColor" data-setting="accentColor">
+            <option value="green">Groen</option>
+            <option value="red">Rood</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Kleur led andere tellen</span>
+          <select id="setting-beatColor" data-setting="beatColor">
+            <option value="yellow">Geel</option>
+            <option value="white">Wit</option>
+          </select>
+        </label>
+        <label class="row">
+          <span>Andere maat kiezen terwijl hij stilstaat start meteen</span>
+          <input type="checkbox" id="setting-meterStartsWhenStopped" data-setting="meterStartsWhenStopped">
+        </label>
+
+        <button type="button" class="reset" id="reset">Standaardwaarden</button>
+      </section>
+    </aside>
+
+  </main>
+
+  <script src="metronome.js"></script>
+  <script src="common.js"></script>
+  <script src="font5x7.js"></script>
+  <script src="oled.js"></script>
+  <script src="app-oled.js"></script>
+</body>
+</html>

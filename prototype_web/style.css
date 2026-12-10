@@ -3,7 +3,7 @@
  * per mm). Maten en posities komen uit specs/Metronoom unit.jpg.
  */
 :root {
-  --mm: clamp(2.2px, min((100vh - 56px) / 185, (100vw - 32px) / 124), 4.2px);
+  --mm: clamp(2.2px, min((100vh - 112px) / 185, (100vw - 32px) / 124), 4.2px);
 
   /* Kleuren van de pagina rond het paneel (licht thema). Het paneel zelf is
      een voorwerp met vaste kleuren en volgt het thema niet. */
@@ -58,9 +58,38 @@ body {
   justify-content: center;
   align-items: flex-start;
   gap: 32px 48px;
-  padding-block: 28px;
+  padding-block: 20px 28px;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- wisselen tussen de voorstellen ---------- */
+
+.versions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 16px 0;
+}
+.versions a {
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.versions a:hover { border-color: var(--ink-soft); }
+.versions a[aria-current="page"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--page);
+}
+.versions a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 /* ---------- paneel ---------- */
@@ -144,7 +173,7 @@ body {
 }
 .lcd-dot.on { background: var(--lcd-on); }
 
-/* ---------- lampjes en zwarte knopjes (rij op 74 mm) ---------- */
+/* ---------- lampjes (5 mm leds) en zwarte knopjes (rij op 74 mm) ---------- */
 
 .led,
 .meter-button {
@@ -157,8 +186,8 @@ body {
 .led {
   --on: #ffd92e;
   --off: #4a3f10;
-  width: calc(var(--mm) * 4);
-  height: calc(var(--mm) * 4);
+  width: calc(var(--mm) * 5);
+  height: calc(var(--mm) * 5);
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .25), transparent 55%), var(--off);
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .55);
@@ -195,7 +224,7 @@ body {
 
 .meter-label {
   position: absolute;
-  top: calc(var(--mm) * 77.4);
+  top: calc(var(--mm) * 77.8);
   left: calc(var(--mm) * var(--x));
   transform: translateX(-50%);
   font-size: calc(var(--mm) * 2.6);

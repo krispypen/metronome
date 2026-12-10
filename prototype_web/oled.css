@@ -1,0 +1,124 @@
+/*
+ * Voorstel 2: OLED-scherm, twee grote leds en toetsen van een toetsenbord.
+ * Wordt na style.css geladen; alle maten zijn in mm via --mm.
+ */
+
+/* ---------- scherm: Waveshare 2,42 inch, beeld 55,01 x 27,49 mm ---------- */
+
+/* venster in de frontplaat, midden op 62 x 39,75 mm */
+.oled-window {
+  position: absolute;
+  left: calc(var(--mm) * 33);
+  top: calc(var(--mm) * 24.25);
+  width: calc(var(--mm) * 58);
+  height: calc(var(--mm) * 31);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(var(--mm) * 0.8);
+  background: #020203;
+  box-shadow: inset 0 0 0 1px #000, 0 0 0 1px rgba(255, 255, 255, .07);
+}
+
+.oled-screen {
+  width: calc(var(--mm) * 55.01);
+  height: calc(var(--mm) * 27.49);
+  image-rendering: pixelated;
+}
+.device[data-oled="white"] .oled-screen { filter: drop-shadow(0 0 calc(var(--mm) * 0.35) rgba(190, 215, 255, .55)); }
+.device[data-oled="yellow"] .oled-screen { filter: drop-shadow(0 0 calc(var(--mm) * 0.35) rgba(255, 200, 30, .55)); }
+
+/* ---------- twee leds van 10 mm, links en rechts van het scherm ---------- */
+
+.big-led {
+  --on: #ffd92e;
+  --off: #4a3f10;
+  position: absolute;
+  left: calc(var(--mm) * (103.5 - 5));
+  top: calc(var(--mm) * (39.75 - 5));
+  width: calc(var(--mm) * 10);
+  height: calc(var(--mm) * 10);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .25), transparent 55%), var(--off);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .55);
+}
+.big-led.accent {
+  --on: #35f56a;
+  --off: #0f3d1c;
+  left: calc(var(--mm) * (20.5 - 5));
+}
+.big-led.on {
+  background: radial-gradient(circle at 35% 30%, #fff, transparent 60%), var(--on);
+  box-shadow:
+    0 0 calc(var(--mm) * 2) var(--on),
+    0 0 calc(var(--mm) * 7) calc(var(--mm) * 2) var(--on);
+}
+.device[data-accent="red"] .big-led.accent { --on: #ff3b30; --off: #4a1310; }
+.device[data-beat="white"] .big-led:not(.accent) { --on: #f5f8ff; --off: #474a50; }
+
+.big-led-label {
+  position: absolute;
+  top: calc(var(--mm) * 47);
+  left: calc(var(--mm) * var(--x));
+  transform: translateX(-50%);
+  font-size: calc(var(--mm) * 2.6);
+  line-height: 1;
+  letter-spacing: .04em;
+  color: #9aa0a8;
+}
+
+.device[data-leds="off"] .big-led,
+.device[data-leds="off"] .big-led-label { display: none; }
+
+/* ---------- toetskapjes van 18 mm op schakelaars met 19,05 mm tussenafstand ---------- */
+
+.cap {
+  --top: #f4f3ef;
+  --side: #c4c2bc;
+  --ink: #1d2024;
+  position: absolute;
+  left: calc(var(--mm) * (var(--x) - 9));
+  top: calc(var(--mm) * (var(--y) - 9));
+  width: calc(var(--mm) * 18);
+  height: calc(var(--mm) * 18);
+  padding: 0 0 calc(var(--mm) * 0.7);
+  border: 0;
+  border-radius: calc(var(--mm) * 1.5);
+  /* schuine zijkanten van het kapje: het bovenvlak is 14,5 mm */
+  background: var(--top);
+  box-shadow:
+    inset 0 0 0 calc(var(--mm) * 1.75) var(--side),
+    inset 0 calc(var(--mm) * -0.9) 0 calc(var(--mm) * 1.75) rgba(0, 0, 0, .12),
+    0 0 0 1px rgba(0, 0, 0, .55),
+    0 calc(var(--mm) * 0.8) calc(var(--mm) * 1) rgba(0, 0, 0, .45);
+  color: var(--ink);
+  font: 600 calc(var(--mm) * 7.5) / 1 var(--font-body);
+  cursor: pointer;
+}
+.cap-back { --top: #c9473c; --side: #9a342b; --ink: #fff; font-size: calc(var(--mm) * 8); }
+.cap-enter { --top: #2f9e55; --side: #237a41; --ink: #fff; font-size: calc(var(--mm) * 6); letter-spacing: -.08em; }
+.cap-meter { --top: #3b6fb6; --side: #2b528a; --ink: #fff; font-size: calc(var(--mm) * 4.6); }
+
+.cap:active,
+.cap.pressed {
+  transform: translateY(calc(var(--mm) * 0.5));
+  filter: brightness(.86);
+}
+.cap:focus-visible {
+  outline: 2px solid #6aa5ff;
+  outline-offset: 2px;
+}
+
+/* ---------- speaker van 20 mm, rechts van de cijfers ---------- */
+
+.speaker {
+  position: absolute;
+  left: calc(var(--mm) * (102 - 10));
+  top: calc(var(--mm) * (124.5 - 10));
+  width: calc(var(--mm) * 20);
+  height: calc(var(--mm) * 20);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #050506 calc(var(--mm) * 0.95), transparent calc(var(--mm) * 1.1))
+    center / calc(var(--mm) * 4) calc(var(--mm) * 4);
+}

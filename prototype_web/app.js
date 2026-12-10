@@ -6,17 +6,19 @@
   'use strict';
 
   var Core = window.MetronomeCore;
+  var Common = window.Common;
   var METERS = Core.METERS;
 
-  // Midden van elk lampje / knopje, in mm vanaf de linkerrand van het paneel
-  // (opgemeten op de tekening).
+  // Midden van elk lampje / knopje, in mm vanaf de linkerrand van het paneel.
+  // Wijkt af van de tekening: daar staan de lampjes op 5 mm van elkaar, maar de
+  // leds die er liggen zijn 5 mm dik (kraag bijna 6 mm). Daarom 8 mm tussen de
+  // lampjes, 8 mm tot het knopje en 10 mm tot de volgende groep; de rij is
+  // gecentreerd op het paneel van 124 mm.
   var LED_LAYOUT = [
-    { leds: [25, 30, 35, 40], button: 47 },
-    { leds: [56, 61], button: 70 },
-    { leds: [79, 84, 89], button: 98 }
+    { leds: [16, 24, 32, 40], button: 48 },
+    { leds: [58, 66], button: 74 },
+    { leds: [84, 92, 100], button: 108 }
   ];
-  var METER_KEYS = { v: 0, t: 1, d: 2 };
-
   var MESSAGE_MS = 1400;
   var CURSOR_BLINK_MS = 500;
 
@@ -33,23 +35,8 @@
     lcdColor: 'blue',
     meterStartsWhenStopped: true
   };
-  var STORAGE_KEY = 'metronoom-prototype-instellingen';
-  var settings = loadSettings();
-
-  function loadSettings() {
-    var result = Object.assign({}, DEFAULTS);
-    try {
-      var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-      Object.keys(DEFAULTS).forEach(function (key) {
-        if (typeof saved[key] === typeof DEFAULTS[key]) result[key] = saved[key];
-      });
-    } catch (e) { /* geen opslag beschikbaar: gewoon de standaardwaarden */ }
-    return result;
-  }
-
-  function saveSettings() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch (e) { /* idem */ }
-  }
+  var store = Common.createSettings('metronoom-prototype-instellingen', DEFAULTS);
+  var settings = store.values;
 
   // ---------- paneel opbouwen ----------
 
@@ -85,7 +72,7 @@
     button.style.setProperty('--x', group.button);
     button.title = METERS[meterIndex].label + ' maat';
     button.setAttribute('aria-label', METERS[meterIndex].label + ' maat');
-    onPress(button, function () { core.pressMeter(meterIndex); });
+    Common.onPress(button, function () { core.pressMeter(meterIndex); });
     ledRow.appendChild(button);
     meterButtons.push(button);
 
@@ -130,79 +117,13 @@
     if (core.state.input !== '') render();
   }, CURSOR_BLINK_MS);
 
-  // ---------- tikken: timing + geluid ----------
-  //
-  // De tellen worden een fractie vooruit ingepland op de klok van de
-  // geluidskaart (AudioContext). Die is veel stabieler dan setTimeout, zodat
-  // het tempo niet gaat zweven. De lampjes volgen diezelfde klok.
+  // ---------- tikken: timing + geluid (zie common.js) ----------
 
-  var SCHEDULE_EVERY_MS = 25;
-  var SCHEDULE_AHEAD_S = 0.12;
-
-  var engine = {
-    ctx: null,
-    out: null,      // uitgang van de huidige run; loskoppelen = meteen stil
-    timer: null,
-    nextTime: 0,
-    beat: 0,
-    queue: [],      // ingeplande tellen die de lampjes nog moeten tonen
-    shown: null,
-
-    start: function () {
-      this.stop();
-      if (!this.ctx) {
-        var AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        this.ctx = new AudioContextClass();
-      }
-      if (this.ctx.state === 'suspended') this.ctx.resume();
-
-      this.out = this.ctx.createGain();
-      this.out.connect(this.ctx.destination);
-      this.beat = 0;
-      this.nextTime = this.ctx.currentTime + 0.05;
-      this.timer = setInterval(this.schedule.bind(this), SCHEDULE_EVERY_MS);
-      this.schedule();
-    },
-
-    stop: function () {
-      clearInterval(this.timer);
-      this.timer = null;
-      if (this.out) this.out.disconnect();
-      this.out = null;
-      this.queue.length = 0;
-      this.shown = null;
-    },
-
-    schedule: function () {
-      var now = this.ctx.currentTime;
-      // tabblad was even in slaap: niet alle gemiste tellen inhalen
-      if (this.nextTime < now - 0.2) this.nextTime = now + 0.05;
-
-      while (this.nextTime < now + SCHEDULE_AHEAD_S) {
-        this.click(this.nextTime, this.beat === 0);
-        this.queue.push({ time: this.nextTime, beat: this.beat });
-        this.beat = (this.beat + 1) % METERS[core.state.meter].beats;
-        this.nextTime += 60 / core.state.bpm;
-      }
-    },
-
-    click: function (time, accent) {
-      if (!settings.sound) return;
-      var duration = accent ? 0.07 : 0.045;
-      var peak = Math.max(0.0001, settings.volume * (accent ? 1 : 0.7));
-
-      var osc = this.ctx.createOscillator();
-      var gain = this.ctx.createGain();
-      osc.frequency.value = accent ? settings.tokHz : settings.tikHz;
-      gain.gain.setValueAtTime(0.0001, time);
-      gain.gain.exponentialRampToValueAtTime(peak, time + 0.002);
-      gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
-      osc.connect(gain);
-      gain.connect(this.out);
-      osc.start(time);
-      osc.stop(time + duration + 0.01);
-    }
-  };
+  var engine = Common.createEngine({
+    settings: settings,
+    bpm: function () { return core.state.bpm; },
+    beats: function () { return METERS[core.state.meter].beats; }
+  });
 
   // ---------- lampjes ----------
 
@@ -210,15 +131,8 @@
 
   function frame() {
     var led = null;
-    if (engine.ctx && core.state.running) {
-      var now = engine.ctx.currentTime - (engine.ctx.outputLatency || 0);
-      while (engine.queue.length && engine.queue[0].time <= now) engine.shown = engine.queue.shift();
-      if (engine.shown) {
-        // nooit langer aan dan 60% van een tel, anders zie je bij 400 BPM geen flits meer
-        var flash = Math.min(settings.flashMs / 1000, 0.6 * 60 / core.state.bpm);
-        if (now < engine.shown.time + flash) led = leds[core.state.meter][engine.shown.beat] || null;
-      }
-    }
+    var playing = core.state.running ? engine.playing() : null;
+    if (playing && playing.flash) led = leds[core.state.meter][playing.beat] || null;
     if (led !== litLed) {
       if (litLed) litLed.classList.remove('on');
       if (led) led.classList.add('on');
@@ -229,19 +143,6 @@
 
   // ---------- toetsen ----------
 
-  // Een echte drukknop reageert bij het indrukken, niet bij het loslaten.
-  function onPress(element, handler) {
-    // muisklik mag de focus niet verleggen (anders blijft er een focusrand staan)
-    element.addEventListener('mousedown', function (event) { event.preventDefault(); });
-    element.addEventListener('pointerdown', function (event) {
-      if (event.button === 0) handler();
-    });
-    // klik zonder muis/vinger = bediening via Tab + spatie
-    element.addEventListener('click', function (event) {
-      if (event.detail === 0) handler();
-    });
-  }
-
   function pressKey(key) {
     if (key === 'enter') core.pressEnter();
     else if (key === 'back') core.pressBack();
@@ -251,72 +152,17 @@
   var keyElements = {};
   Array.prototype.forEach.call(document.querySelectorAll('.key'), function (element) {
     keyElements[element.dataset.key] = element;
-    onPress(element, function () { pressKey(element.dataset.key); });
+    Common.onPress(element, function () { pressKey(element.dataset.key); });
   });
 
-  function flashPressed(element) {
-    element.classList.add('pressed');
-    setTimeout(function () { element.classList.remove('pressed'); }, 110);
-  }
-
-  document.addEventListener('keydown', function (event) {
-    if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.target.closest && event.target.closest('#settings')) return;
-
-    var name = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-    var key = null;
-    if (name >= '0' && name <= '9' && name.length === 1) key = name;
-    else if (name === 'Enter') key = 'enter';
-    else if (name === 'Backspace') key = 'back';
-
-    if (key !== null) {
-      event.preventDefault();
-      flashPressed(keyElements[key]);
-      pressKey(key);
-    } else if (METER_KEYS.hasOwnProperty(name)) {
-      event.preventDefault();
-      flashPressed(meterButtons[METER_KEYS[name]]);
-      core.pressMeter(METER_KEYS[name]);
-    }
+  Common.bindKeyboard({
+    keyElements: keyElements,
+    meterButtons: meterButtons,
+    pressKey: pressKey,
+    pressMeter: function (index) { core.pressMeter(index); }
   });
 
-  // ---------- instellingenpaneel ----------
-
-  var FORMATS = {
-    pct: function (value) { return Math.round(value * 100) + ' %'; },
-    hz: function (value) { return value + ' Hz'; },
-    ms: function (value) { return value + ' ms'; }
-  };
-  var controls = [];
-
-  Array.prototype.forEach.call(document.querySelectorAll('[data-setting]'), function (element) {
-    var key = element.dataset.setting;
-    var output = element.parentNode.querySelector('output');
-
-    function show() {
-      if (element.type === 'checkbox') element.checked = settings[key];
-      else element.value = settings[key];
-      if (output) output.textContent = FORMATS[element.dataset.format](settings[key]);
-    }
-
-    element.addEventListener('input', function () {
-      if (element.type === 'checkbox') settings[key] = element.checked;
-      else if (element.type === 'range') settings[key] = Number(element.value);
-      else settings[key] = element.value;
-      saveSettings();
-      applySettings();
-      show();
-    });
-
-    controls.push(show);
-  });
-
-  document.getElementById('reset').addEventListener('click', function () {
-    Object.assign(settings, DEFAULTS);
-    saveSettings();
-    applySettings();
-    controls.forEach(function (show) { show(); });
-  });
+  // ---------- instellingen ----------
 
   function applySettings() {
     device.dataset.accent = settings.accentColor;
@@ -327,8 +173,7 @@
 
   // ---------- start ----------
 
-  applySettings();
-  controls.forEach(function (show) { show(); });
+  store.bind(applySettings);
   render();
   requestAnimationFrame(frame);
 
